@@ -49,7 +49,11 @@ def main() -> None:
         # 编辑日期
         latest_date = get_latest_date(data)
         if latest_date:
-            default_edit_date = datetime.strptime(latest_date, "%Y-%m-%d").date()
+            try:
+                default_edit_date = datetime.strptime(latest_date, "%Y-%m-%d").date()
+            except ValueError:
+                st.warning(f"日期格式错误: {latest_date}")
+                default_edit_date = datetime.now().date()
         else:
             default_edit_date = datetime.now().date()
 
