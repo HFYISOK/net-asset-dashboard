@@ -94,6 +94,63 @@ def main() -> None:
             else:
                 st.error("数据格式错误，请检查输入")
 
+    # 主界面 - 查看模式
+    st.header("📊 资产概览")
+
+    # 查看日期选择器
+    col1, col2, col3 = st.columns([2, 1, 1])
+    with col1:
+        all_dates = get_all_dates(data)
+        if all_dates:
+            default_view_date = datetime.strptime(all_dates[0], "%Y-%m-%d").date()
+        else:
+            default_view_date = datetime.now().date()
+
+        view_date = st.date_input(
+            "查看日期",
+            value=default_view_date,
+            key="view_date"
+        )
+        view_date_str = view_date.strftime("%Y-%m-%d")
+
+    # 获取查看日期的数据
+    view_data = get_asset_data_for_date(data, view_date_str)
+
+    # 计算总资产
+    total_assets = 0.0
+    for category in ["流动资产", "投资资产", "固定资产"]:
+        for value in view_data.get(category, {}).values():
+            total_assets += float(value)
+
+    # 计算总负债
+    total_liabilities = 0.0
+    for value in view_data.get("负债", {}).values():
+        total_liabilities += float(value)
+
+    # 计算净资产
+    net_assets = total_assets - total_liabilities
+
+    # 显示三个指标卡片
+    metric_col1, metric_col2, metric_col3 = st.columns(3)
+    with metric_col1:
+        st.metric(
+            label="💎 净资产",
+            value=f"{net_assets:,.2f}",
+            delta=f"{'+' if net_assets >= 0 else ''}{net_assets:,.2f}"
+        )
+    with metric_col2:
+        st.metric(
+            label="💰 总资产",
+            value=f"{total_assets:,.2f}",
+            delta=f"{total_assets:,.2f}"
+        )
+    with metric_col3:
+        st.metric(
+            label="📉 总负债",
+            value=f"{total_liabilities:,.2f}",
+            delta=f"{total_liabilities:,.2f}"
+        )
+
 
 if __name__ == "__main__":
     main()
