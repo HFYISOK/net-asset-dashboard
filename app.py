@@ -160,6 +160,30 @@ def main() -> None:
             value=f"{total_liabilities:,.2f}"
         )
 
+    # 资产配比饼图
+    st.header("🥧 资产配比")
+
+    asset_values = []
+    asset_labels = []
+
+    for category in ASSET_CATEGORIES_FOR_CALCULATION:
+        category_total = sum(float(v) for v in view_data.get(category, {}).values())
+        if category_total > 0:
+            asset_values.append(category_total)
+            asset_labels.append(category)
+
+    if asset_values:
+        fig = px.pie(
+            values=asset_values,
+            names=asset_labels,
+            title="资产大类占比",
+            color_discrete_sequence=px.colors.qualitative.Pastel
+        )
+        fig.update_traces(textposition='inside', textinfo='percent+label')
+        st.plotly_chart(fig, use_container_width=True)
+    else:
+        st.info("暂无资产数据，请在侧边栏添加数据后保存")
+
 
 if __name__ == "__main__":
     main()
