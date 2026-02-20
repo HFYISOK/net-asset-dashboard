@@ -42,8 +42,53 @@ def main() -> None:
         st.warning("数据尚未初始化，请先添加资产记录")
         return
 
-    # TODO: 实现侧边栏编辑功能
-    # TODO: 实现主界面查看功能
+    # 侧边栏 - 编辑模式
+    with st.sidebar:
+        st.header("📝 编辑资产")
+
+        # 编辑日期
+        latest_date = get_latest_date(data)
+        if latest_date:
+            default_edit_date = datetime.strptime(latest_date, "%Y-%m-%d").date()
+        else:
+            default_edit_date = datetime.now().date()
+
+        edit_date = st.date_input(
+            "编辑日期",
+            value=default_edit_date,
+            key="edit_date"
+        )
+
+        edit_date_str = edit_date.strftime("%Y-%m-%d")
+
+        # 获取当前编辑日期的数据
+        edit_data = get_asset_data_for_date(data, edit_date_str)
+        new_edit_data = {}
+
+        # 创建资产分类输入框
+        for category, items in data["asset_categories"].items():
+            with st.expander(f"📁 {category}", expanded=True):
+                category_data = edit_data.get(category, {})
+                new_edit_data[category] = {}
+                for item in items:
+                    default_value = category_data.get(item, 0.0)
+                    value = st.number_input(
+                        item,
+                        value=float(default_value),
+                        min_value=0.0,
+                        step=1000.0,
+                        key=f"{edit_date_str}_{category}_{item}"
+                    )
+                    new_edit_data[category][item] = value
+
+        # 保存按钮
+        if st.button("💾 保存数据", type="primary", use_container_width=True):
+            if validate_asset_data(new_edit_data):
+                st.session_state.data = save_asset_data(data, edit_date_str, new_edit_data)
+                st.success(f"已保存 {edit_date_str} 的数据！")
+                st.rerun()
+            else:
+                st.error("数据格式错误，请检查输入")
 
 
 if __name__ == "__main__":
