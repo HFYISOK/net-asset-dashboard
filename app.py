@@ -8,6 +8,11 @@ from data_manager import (
 from datetime import datetime
 from typing import Dict, Any
 
+# 资产分类常量
+ASSET_CATEGORIES_FOR_CALCULATION = ["流动资产", "投资资产", "固定资产"]
+LIABILITIES_CATEGORY = "负债"
+DATE_FORMAT = "%Y-%m-%d"
+
 # 应用配置
 PAGE_CONFIG = {
     "page_title": "个人净资产配置看板",
@@ -118,14 +123,21 @@ def main() -> None:
 
     # 计算总资产
     total_assets = 0.0
-    for category in ["流动资产", "投资资产", "固定资产"]:
-        for value in view_data.get(category, {}).values():
-            total_assets += float(value)
+    for category in ASSET_CATEGORIES_FOR_CALCULATION:
+        category_values = view_data.get(category, {})
+        for amount in category_values.values():
+            try:
+                total_assets += float(amount)
+            except (ValueError, TypeError):
+                pass  # 忽略无效数据
 
     # 计算总负债
     total_liabilities = 0.0
-    for value in view_data.get("负债", {}).values():
-        total_liabilities += float(value)
+    for amount in view_data.get(LIABILITIES_CATEGORY, {}).values():
+        try:
+            total_liabilities += float(amount)
+        except (ValueError, TypeError):
+            pass  # 忽略无效数据
 
     # 计算净资产
     net_assets = total_assets - total_liabilities
@@ -135,20 +147,17 @@ def main() -> None:
     with metric_col1:
         st.metric(
             label="💎 净资产",
-            value=f"{net_assets:,.2f}",
-            delta=f"{'+' if net_assets >= 0 else ''}{net_assets:,.2f}"
+            value=f"{net_assets:,.2f}"
         )
     with metric_col2:
         st.metric(
             label="💰 总资产",
-            value=f"{total_assets:,.2f}",
-            delta=f"{total_assets:,.2f}"
+            value=f"{total_assets:,.2f}"
         )
     with metric_col3:
         st.metric(
             label="📉 总负债",
-            value=f"{total_liabilities:,.2f}",
-            delta=f"{total_liabilities:,.2f}"
+            value=f"{total_liabilities:,.2f}"
         )
 
 
